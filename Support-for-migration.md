@@ -71,6 +71,21 @@ Already found several issues that will need some resolution:
 
 4) What to do with packets queued for retransmission when a path is closed? Should we delay actual path closure until there are no such packets anymore? What RTO should be used? How to do the comparison?
 
+## Support for NAT rebinding
+
+From the server point of view the NAT rebinding happens when it receives a packet sent to the default connection ID but arriving from a different source address. There is a tension between two goals:
+
+1) Smooth support for NAT rebinding
+
+2) Avoid some kind of connection hijacking
+
+The support is smoothest if new addresses are just accepted, and the next packets sent to that new address. Unfortunately, that creates a hijacking risk. This needs to be mitigated by placing the path in some kind of probing state, and only
+allowing few packets to go out before the connection can be verified. So the idea is to send a path challenge as soon as
+the new address shows up, keep using the latest address but with limited credits, and reopen the credits when the path response comes in.
+
+Of course, the path challenge could be lost. We have to be able to repeat it. But we cannot use the standard ack model
+because the ack must be the challenge response. So we end up adding a test in the sending of packets.
+
 
 
  
