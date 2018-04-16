@@ -1,4 +1,4 @@
-I am implementing the support for the connection migration. The work in progress is in the path_context branch. I started with the easy part:
+I am implementing the support for the connection migration. The work in progress is in the simulate-migration branch. I started with the easy part:
 
 1) Create a "path" structure that holds the per path parameters for RTT, MTU, Congestion control.
 2) Initially, instantiate just a default path.
