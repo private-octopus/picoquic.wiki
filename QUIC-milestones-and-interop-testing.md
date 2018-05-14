@@ -106,17 +106,29 @@ test during the QUIC WG meeting in Melbourne in January 2018. The lessons for us
 * We also had an issue that some implementations of HTTP/0.9 clients where using
   a request format that we did not support. This is fixed.
 
-# Further milestones
+# Fourth Implementation draft
 
-The next interop test is set for end of February, 2018, based on draft 09. The main
-new feature in draft 09 is the support for TLS/1.3 draft 23, hopefully very close
+This was tested in February 2018, and then during the IETF meeting in London
+in March 2018. The main
+new feature in draft 09 was the support for TLS/1.3 draft 23, hopefully very close
 to final.
 
-Of course, the draft-09 will not be the final one. 
-Everybody expects that spec to still evolve. 
+Interop tests were successful.
+
+# Fifth implementation draft
+
+This is planned for May 16, based on draft-11. The big features are the use of asymmetric connection ID,
+and also the revised migration handling. Picoquic only implements the basic NAT
+traversal for now, but that is sufficient for interop. 
+
+
+# Further milestones
+
+The next interop test is set for end of May 2018, based on draft 11. 
+Of course, the draft-11 will not be the final one. 
 The next big transport features to be tested will
-be connection migration, packet number encryption, and possibly
-variable length connection ID. We want to check automatic NAT rebinding, which involves
+be connection migration, and packet number encryption.
+We want to check connection migration, which involves
 testing connectivity with the new address presented by the client.
 Multipath will come later.
 
