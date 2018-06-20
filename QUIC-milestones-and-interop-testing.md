@@ -117,17 +117,26 @@ Interop tests were successful.
 
 # Fifth implementation draft
 
-This is planned for May 16, based on draft-11. The big features are the use of asymmetric connection ID,
+This took place on May 16, based on draft-11. The big features are the use of asymmetric connection ID,
 and also the revised migration handling. Picoquic only implements the basic NAT
 traversal for now, but that is sufficient for interop. 
 
+# Sixth implementation draft
+
+The sixth implementation draft was based on draft-12. The big change there was the inclusion of packet number
+encryption, but there were also a set of smaller changes,such as always starting the packet sequence number at 0.
+We demonstrated interop between picoquic and several other implementations.
 
 # Further milestones
 
-The next interop test is set for end of May 2018, based on draft 11. 
-Of course, the draft-11 will not be the final one. 
-The next big transport features to be tested will
-be connection migration, and packet number encryption.
+The next interop test is set for July 2018, during the IETF hackhaton, based on draft 13. 
+There is a huge change planned: incorporate the design changes proposed by the "stream 0"
+design team. The new design changes how TLS data are exchanged. Instead of special-casing
+stream 0, the data will be sent in dedicated frames. The design also changes how encryption
+keys are scheduled, obtaining the keys directly from TLS instead of using exporters. This
+guarantees key changes synchronized with the TLS state changes, and also eliminates double
+encryption during the handshake.
+
 We want to check connection migration, which involves
 testing connectivity with the new address presented by the client.
 Multipath will come later.
