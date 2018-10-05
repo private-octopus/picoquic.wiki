@@ -127,21 +127,57 @@ The sixth implementation draft was based on draft-12. The big change there was t
 encryption, but there were also a set of smaller changes,such as always starting the packet sequence number at 0.
 We demonstrated interop between picoquic and several other implementations.
 
+# Seventh implementation draft
+
+The seventh implementation draft was based on draft 13, plus a set of PR 
+(https://github.com/quicwg/base-drafts/wiki/7th-Implementation-Draft).
+It was used as the basis for interop tests in Montreal in July 2018.
+
+The main feature of draft 13 was the migration from the old TLS mapping using stream 0
+to the new mapping using three crypto stream, carried by crypto stream frames at
+four levels of encryption: initial, 0-RTT, handshake and application.
+
+# Eight implementation draft
+
+The eight implementation draft was based on draft 14, which was essentially a clarification of draft 14
+(https://github.com/quicwg/base-drafts/wiki/8th-Implementation-Draft).
+It was used as the basis for interop tests in New York in September 2019.
+
+Picoquic supports all teh features of draft 14. We were able to demonstrate
+interoperability of the "connection migration" feature with two other implementations,
+Quant and ATS.
+
+# Ninth implementation draft
+
+The ninth implementation draft is based on draft 15
+(https://github.com/quicwg/base-drafts/wiki/9th-Implementation-Draft).
+It will be used as the basis for interop tests in Bangkok before the
+IETF meeting in November 2019.
+
+Draft 15 incorporates a lot of feedback received during development and test
+of draft 14:
+
+* The TLS 1.3 mapping uses a TLS 1.3 extension to remove the requirement to send an
+EOED message over 0-RTT if 0-RTT is negotiated. This removal significantly simplifies the
+QUIC handshake, but is incompatible with the TLS version used in draft 14 interop.
+
+* A new RETIRE_CONNECTION_ID frame enables better management of connection identifiers
+during migration.
+
+* The ACK and ACK-ECN frames are fused into a single ACK frame with an optional ECN component.
+
+* The handling of RETRY packets was constrained to prevent deployment of middleboxes
+uncoordinated with the QUIC servers.
+
 # Further milestones
 
-The next interop test is set for July 2018, during the IETF hackhaton, based on draft 13. 
-There is a huge change planned: incorporate the design changes proposed by the "stream 0"
-design team. The new design changes how TLS data are exchanged. Instead of special-casing
-stream 0, the data will be sent in dedicated frames. The design also changes how encryption
-keys are scheduled, obtaining the keys directly from TLS instead of using exporters. This
-guarantees key changes synchronized with the TLS state changes, and also eliminates double
-encryption during the handshake.
+The next Interop test is set for November 2019, during the IETF hackhaton, based on draft 15.
+At this point, the base transport specification seems fairly stable. Most features have been
+tested, except for key rollover, which we expect to test in Bangkok. There may still be some
+fixes in the next months, but they should only be smallish bug fixes based on interop
+results or security analysis.
 
-We want to check connection migration, which involves
-testing connectivity with the new address presented by the client.
-Multipath will come later.
-
-The interop plan is also punting on application mapping. The data transfers are using 
+The interop plan is still relying on 
 HTTP 0.9, which is a fine test tool but not quite on par with HTTP 2.0. 
 We don't know yet whether we will implement an HTTP2 mapping in Picoquic.
 We might, but that's a lot of work. If someone is interested doing that and want
