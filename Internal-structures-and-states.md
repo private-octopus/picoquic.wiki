@@ -41,3 +41,41 @@ connection ID last used by the peer for sending data on the path, and a copy of 
 The path context includes a pointer to the congestion context for the path, allocated when the path is created by the selected congestion control algorithm.
 
 Picoquic is "almost ready" to support multi-path operation, but the current code only send data to the path number 0. In case of migration, the newly selected path is moved to index 0, and the old path is marked "deprecated".
+
+## TLS
+
+Picoquic relies on the "picotls" package for TLS. There was an initial attempt to provide a layer of indirection, so picotls could be swapped out for another package. The code interfacing picotls is located in its own file, "tls_api.c". In theory, only that file contains direct references to the picotls API defined in "picotls.h". In practice, there are also direct references in test functions that exercise the TLS API, in logging functions that need to log TLS results, and in the demonstration client that may need to access internal TLS data for enabling specific interoperability tests. Otherwise, the transport code only accesses the TLS API through the functions defined in "tls_api.h", which does not expose the internal structures of "picotls.h".
+
+TLS references are added to both the Quic context and the connection context:
+* The structure `picoquic_quic_t` includes a pointer to `tls_master_ctx`, storing the TLS parameters necessary for all connections,
+* The structure `picoquic_cnx_t` includes a pointer to `tls_ctx`, storing the TLS parameters for a specific connection.
+
+### Per context TLS parameters
+
+The pointer `tls_master_ctx` points to a structure of type `ptls_context_t`, cast as a `void *` to isolate the picoquic transport code from the details of the picotls TLS code. That structure is created with a call to `picoquic_master_tlscontext`, and populated with picoquic specific parameters, as well as a backpointer to the picoquic context. The structure includes pointers to the callback functions required by picotls:
+
+* traffic keys update,
+* time management,
+* certificate management,
+* client hello callback,
+* random number generation.
+
+The structure also manages the encryption keys used for tickets (ticket key).
+
+### Per connection TLS parameters
+
+The pointer `tls_ctx` points to a structure of type `picoquic_tls_ctx_t`, cast as a `void *` to isolate the picoquic transport code from the details of the picotls TLS code. That structure is created with a call to `picoquic_tlscontext_create`, and populated with picoquic specific parameters, in particular:
+
+* data structures required to call the picotls API, such as `handshake properties`,
+* pointer `tls` to the picotls context of the connection, type `ptls_t` allocated by a call to ptls_new.
+
+### Management of encryption keys
+
+The QUIC connections uses a number of encryption keys:
+
+* Data encryption keys associated with different epochs of the connection: initial, 0-rtt, handshake, 1-rtt, or with key rotations
+* Encryption keys used for encrypting tickets or tokens.
+
+The data encryption keys are derived by hashing connection specific secrets by a call to `picoquic_set_aead_from_secret`, which generates an `AEAD context` through a call to `ptls_aead_new`. The AEAD context encapsulates the encryption key and the initial vector. The initial vector is stored in clear text (aead->iv, aead->iv_size), but the encryption key is not. It is stored in structures that depend on the cryptographic provider used by picotls, in our case OpenSSL. For security reasons, cryptographic providers try to protect access to these keys. For the same security reasons, Picoquic discards the secrets as soon as the corresponding key has been generated.
+
+Despite not directly storing encryption keys, Picoquic has the option to log the keys to local file. This is useful if admins are using Wireshark to understand and debug local Quic connections. The Picoquic demo servers and clients, for example, will call the function `picoquic_set_key_log_file_from_env` that check whether the environment variable `SSLKEYLOGFILE` has been set to the name of the desired log file. If that is true, Picoquic will call `picoquic_set_key_log_file` to open that file and set a `log_event` callback in the picotls context. Each time a new key is created, the callback will be instantiated and the key values will be written to the file. That file can later be passed to Wireshark to decode the Quic traffic.
